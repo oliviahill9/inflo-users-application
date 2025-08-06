@@ -9,6 +9,7 @@
                 <th>Id</th>
                 <th>Forename</th>
                 <th>Surname</th>
+                <th>Date of Birth</th>
                 <th>Email</th>
                 <th>Account Active</th>
                 <th style="width: 1px;"></th>
@@ -28,6 +29,9 @@
                         @item.Surname
                     </td>
                     <td>
+                        @item.DateOfBirth.ToString("dd/MM/yyyy")
+                    </td>
+                    <td>
                         @item.Email
                     </td>
                     <td>
@@ -39,9 +43,23 @@
                                 Actions
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="btnToggleActions">
-                                <li><a class="dropdown-item" href="#">View</a></li>
-                                <li><a class="dropdown-item" href="#">Edit</a></li>
-                                <li><a class="dropdown-item" href="#">Delete</a></li>
+                                <li>
+                                    <a class="dropdown-item view-user-link"
+                                       href="#"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#viewUserModal"
+                                       data-id="@item.Id"
+                                       data-forename="@item.Forename"
+                                       data-surname="@item.Surname"
+                                       data-dateofbirth="@item.DateOfBirth.ToString("yyyy-MM-dd")"
+                                       data-email="@item.Email"
+                                       data-isactive="@item.IsActive">
+                                        View
+                                    </a>
+                                </li>
+                                <form method="post" asp-controller="Users" asp-action="DeleteUser" asp-route-id="@item.Id">
+                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to delete this user?');">Delete</button>
+                                </form>
                             </ul>
                         </div>
                     </td>
@@ -53,13 +71,144 @@
 
 <div>
     <div class="btn-group" role="group">
-        <a asp-controller="Users" asp-action="List" class="btn btn-default">Show All</a>
-        <a href="#" class="btn btn-default">Active Only</a>
-        <a href="#" class="btn btn-default">Non Active</a>
+        <form method="get" asp-controller="Users" asp-action="List">
+            <button type="submit" class="btn btn-outline-success">Show All</button>
+        </form>
+        <form method="get" asp-controller="Users" asp-action="FilterUsers">
+            <input type="hidden" name="filter" value="activeOnly" />
+            <button type="submit" class="btn btn-outline-success">Active Only</button>
+        </form>
+        <form method="get" asp-controller="Users" asp-action="FilterUsers">
+            <input type="hidden" name="filter" value="nonActive" />
+            <button type="submit" class="btn btn-outline-danger">Non Active</button>
+        </form>
     </div>
 
-    <a href="#" class="btn btn-primary float-end">
+    <a href="#" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#addUserModal">
         Add User
     </a>
 </div>
 
+@* Add user modal *@
+
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addUserModalLabel">Add New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-controller="Users" asp-action="AddNewUser">
+                    <div class="mb-3">
+                        <label for="Forename" class="form-label">Forename</label>
+                        <input type="text" class="form-control" id="Forename" name="Forename" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Surname" class="form-label">Surname</label>
+                        <input type="text" class="form-control" id="Surname" name="Surname" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="DateOfBirth" class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control" id="DateOfBirth" name="DateOfBirth" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="Email" name="Email" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="IsActive" class="form-label">Active</label>
+                        <input type="checkbox" id="IsActive" name="IsActive" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*View User Modal*@
+
+<div class="modal fade" id="viewUserModal" tabindex="-1" aria-labelledby="viewUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="viewUserForm" method="post" asp-controller="Users" asp-action="EditUser">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewUserModalLabel">User Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="ViewUserId" name="Id" />
+                    <div class="mb-3">
+                        <label for="ViewForename" class="form-label">Forename</label>
+                        <input type="text" class="form-control" id="ViewForename" name="Forename" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="ViewSurname" class="form-label">Surname</label>
+                        <input type="text" class="form-control" id="ViewSurname" name="Surname" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="ViewDateOfBirth" class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control" id="ViewDateOfBirth" name="DateOfBirth" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="ViewEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="ViewEmail" name="Email" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="ViewIsActive" class="form-label">Active</label>
+                        <input type="checkbox" id="ViewIsActive" name="IsActive" disabled />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="editUserBtn" class="btn btn-warning">Edit</button>
+                    <button type="submit" id="saveUserBtn" class="btn btn-primary" style="display:none;">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        document.querySelectorAll('.view-user-link').forEach(function (el) {
+            el.addEventListener('click', function () {
+                document.getElementById('ViewUserId').value = this.dataset.id;
+                document.getElementById('ViewForename').value = this.dataset.forename;
+                document.getElementById('ViewSurname').value = this.dataset.surname;
+                document.getElementById('ViewDateOfBirth').value = this.dataset.dateofbirth;
+                document.getElementById('ViewEmail').value = this.dataset.email;
+                document.getElementById('ViewIsActive').checked = this.dataset.isactive;
+                
+                setViewMode(true);
+            });
+        });
+
+        document.getElementById('editUserBtn').addEventListener('click', function () {
+            setViewMode(false);
+        });
+
+        document.getElementById('ViewIsActive').addEventListener('change', function () {
+            this.value = this.checked ? 'true' : 'false';
+        });
+
+        document.getElementById('IsActive').addEventListener('change', function () {
+            this.value = this.checked ? 'true' : 'false';
+        });
+
+        function setViewMode(isView) {
+            document.getElementById('ViewForename').readOnly = isView;
+            document.getElementById('ViewSurname').readOnly = isView;
+            document.getElementById('ViewDateOfBirth').readOnly = isView;
+            document.getElementById('ViewEmail').readOnly = isView;
+            document.getElementById('ViewIsActive').disabled = isView;
+            document.getElementById('editUserBtn').style.display = isView ? '' : 'none';
+            document.getElementById('saveUserBtn').style.display = isView ? 'none' : '';
+        }
+    });
+</script>

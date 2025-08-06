@@ -5,6 +5,9 @@ namespace UserManagement.Services.Domain.Interfaces;
 
 public interface IUserService 
 {
+    void Create(User user);
+    void Delete(User user);
+    void Update(User user);
     /// <summary>
     /// Return users by active state
     /// </summary>
